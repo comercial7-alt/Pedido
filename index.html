@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Pedidos - RCAs</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+
+    textarea {
+      min-height: 150px;
+    }
+
+    .badge-sim {
+      background-color: #198754;
+    }
+
+    .badge-nao {
+      background-color: #dc3545;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container my-4">
+    <h2 class="mb-3">📊 Controle de Pedidos por RCA</h2>
+
+    <!-- INPUT -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5>Cole aqui os nomes que PASSARAM pedido</h5>
+        <small class="text-muted">Um nome por linha (igual ao cadastro)</small>
+        <textarea id="nomesPedidos" class="form-control mt-2"></textarea>
+        <button class="btn btn-primary mt-3" onclick="processarPedidos()">Processar</button>
+      </div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <select id="filtroRca" class="form-select" onchange="renderTabela()">
+          <option value="">Todos os RCAs</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <select id="filtroCoord" class="form-select" onchange="renderTabela()">
+          <option value="">Todos os Coordenadores</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <select id="filtroPedido" class="form-select" onchange="renderTabela()">
+          <option value="">Pedido (Todos)</option>
+          <option value="sim">Passou Pedido</option>
+          <option value="nao">Não Passou</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TABELA -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+          <tr>
+            <th>RCA</th>
+            <th>Representante</th>
+            <th>Coordenador</th>
+            <th>Nome Coordenador</th>
+            <th>Pedido</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const baseRcas = [{
+        rca: 17,
+        nome: "JOBSON REPRESENTACOES DE PRODUTOS DE LIM",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 126,
+        nome: "VALLE REPRESENTACOES LTDA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 252,
+        nome: "EP REPRESENTACOES LTDA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 280,
+        nome: "BRAZ REPRESENTACOES LTDA",
+        coord: 6657,
+        coordNome: "JOAO BATISTA SODRE"
+      },
+      {
+        rca: 284,
+        nome: "LS FIORI REPRESENTACAO LTDA",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 286,
+        nome: "TML REPRESENTACOES EIRELI",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 288,
+        nome: "CIRO MARCOS REPRESENTACAO LTDA",
+        coord: 6657,
+        coordNome: "JOAO BATISTA SODRE"
+      },
+      {
+        rca: 296,
+        nome: "VALDIR DA SILVA CAMPOS",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 305,
+        nome: "OTACILIO REPRESENTANTE LTDA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 316,
+        nome: "LUCAS DA SILVA COELHO LTDA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 318,
+        nome: "LEANDRO SILVA SANTOS",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 320,
+        nome: "DARLAN SANTANA SANTOS",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 325,
+        nome: "WELISSON DA CUNHA FARIAS",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 328,
+        nome: "BRUNO MURILO REPRESENTACOES LTDA",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 329,
+        nome: "J.A. ALPHA REP. E COM. RECONCAVO LTDA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 332,
+        nome: "MARIA EDUARDA PRATES SILVA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 351,
+        nome: "ROSIVAL OLIVEIRA ALVES",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 355,
+        nome: "PEDRO NETO NASCIMENTO DA SILVA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 358,
+        nome: "GMSV REPRESENTACOES COMERCIAIS LTDA",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 361,
+        nome: "REPRESENTACAO OLIVEIRA LTDA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 369,
+        nome: "SILVA E LOPES REPRESENTACAO (TEIU)",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 373,
+        nome: "LUCIANO GEANIZELLE FIGUEIREDO",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 377,
+        nome: "EVERTON SILVA FERNANDES",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 380,
+        nome: "AGDA F R REPRESENTACOES LTDA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 383,
+        nome: "LC REPRESENTA LTDA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 384,
+        nome: "MARLIN & LUMA REPRESENTACOES LTDA",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 388,
+        nome: "MP2 SOLUCOES E REPRESENTACAO LTDA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 389,
+        nome: "JGS REPRESENTACOES LTDA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 391,
+        nome: "INOVA REPRESENTACOES LTDA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 392,
+        nome: "ALEX REPRESENTACOES LTDA",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 393,
+        nome: "NEILON REPRESENTACOES LTDA",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 394,
+        nome: "ANDRO CAIRES DOS SANTOS LTDA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 395,
+        nome: "JANDIR RODRIGUES NOVAIS",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 396,
+        nome: "JUNIMARC REPRESENTACOES LTDA",
+        coord: 6656,
+        coordNome: "ANDERSON CERQUEIRA"
+      },
+      {
+        rca: 397,
+        nome: "ADILSON MOURA REPRESENTACOES LTDA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 399,
+        nome: "DOMINUS EMPREENDIMENTOS LTDA",
+        coord: 6652,
+        coordNome: "VILSON JOSE DE PAULA"
+      },
+      {
+        rca: 400,
+        nome: "GETULIO FERREIRA SANTOS",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 402,
+        nome: "WCO REPRESENTACOES LTDA",
+        coord: 6657,
+        coordNome: "JOAO BATISTA SODRE"
+      },
+      {
+        rca: 403,
+        nome: "DAIANE SILVA TEIXEIRA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      },
+      {
+        rca: 404,
+        nome: "CLEITON ARAUJO DE ABREU LTDA",
+        coord: 6657,
+        coordNome: "JOAO BATISTA SODRE"
+      },
+      {
+        rca: 406,
+        nome: "ROBSON PINHEIRO FIGUEIREDO LTDA",
+        coord: 6643,
+        coordNome: "SANDRA AMARO"
+      }
+    ];
+
+    let resultado = [];
+
+    function normalizarTexto(texto) {
+      return texto
+        .toUpperCase()
+        .normalize("NFD") // separa acentos
+        .replace(/[\u0300-\u036f]/g, "") // remove acentos
+        .replace(/\s+/g, " ") // remove espaços duplicados
+        .trim();
+    }
+
+
+    function processarPedidos() {
+      const entradas = document.getElementById("nomesPedidos").value
+        .split("\n")
+        .map(e => e.trim())
+        .filter(e => e);
+
+      resultado = baseRcas.map(r => ({
+        ...r,
+        pedido: entradas.some(e =>
+          e === String(r.rca) ||
+          normalizarTexto(e) === normalizarTexto(r.nome)
+        )
+      }));
+
+      preencherFiltros();
+      renderTabela();
+    }
+
+
+
+    function preencherFiltros() {
+      const rcaSet = [...new Set(resultado.map(r => r.rca))];
+      const coordSet = [...new Set(resultado.map(r => r.coordNome))];
+
+      filtroRca.innerHTML = `<option value="">Todos os RCAs</option>` +
+        rcaSet.map(r => `<option value="${r}">${r}</option>`).join("");
+
+      filtroCoord.innerHTML = `<option value="">Todos os Coordenadores</option>` +
+        coordSet.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    function renderTabela() {
+      const rcaFiltro = filtroRca.value;
+      const coordFiltro = filtroCoord.value;
+      const pedidoFiltro = filtroPedido.value;
+
+      tabelaBody.innerHTML = "";
+
+      resultado
+        .filter(r =>
+          (!rcaFiltro || r.rca == rcaFiltro) &&
+          (!coordFiltro || r.coordNome == coordFiltro) &&
+          (!pedidoFiltro || (pedidoFiltro === "sim" ? r.pedido : !r.pedido))
+        )
+        .forEach(r => {
+          tabelaBody.innerHTML += `
+        <tr>
+          <td>${r.rca}</td>
+          <td>${r.nome}</td>
+          <td>${r.coord}</td>
+          <td>${r.coordNome}</td>
+          <td>
+            <span class="badge ${r.pedido ? 'badge-sim' : 'badge-nao'}">
+              ${r.pedido ? 'PASSOU' : 'NÃO PASSOU'}
+            </span>
+          </td>
+        </tr>
+      `;
+        });
+    }
+  </script>
+
+</body>
+
+</html>
